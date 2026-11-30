@@ -21,9 +21,15 @@ FROM base AS development
 # Xdebugのインストールと有効化
 RUN pecl install xdebug && docker-php-ext-enable xdebug
 
+# ★ 追記：依存関係定義ファイルだけをコピーしてインストール
+COPY composer.json composer.lock ./
+RUN composer install --no-scripts --no-autoloader
+
 # 開発時は compose.yaml の volumes でローカルコードをマウントするため、COPYは不要です
 EXPOSE 9000
-CMD ["php-fpm"]
+
+# ★ 変更：起動時に autoload.php を生成してから php-fpm を立ち上げる
+CMD ["sh", "-c", "composer dump-autoload && php-fpm"]
 
 # ==========================================
 # 3. 本番環境用ステージ (production)

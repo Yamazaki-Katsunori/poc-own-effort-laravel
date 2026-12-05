@@ -1,0 +1,32 @@
+// .devcontainer/workspace/devcontainer.json
+{
+  "name": "Project Root (Docs / OpenAPI / Tools)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "runArgs": ["--name", "poc-workspace"],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopContainer",
+  "features": {
+    // 1. ホスト側の docker / docker compose コマンドを使えるようにする
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    // 2. OpenAPI ジェネレータやドキュメント系 CLI を動かすための Node.js
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "redhat.vscode-yaml",
+        "42Crunch.vscode-openapi",
+        "bierner.markdown-mermaid",
+        "EditorConfig.EditorConfig",
+        "nickdemayo.vscode-json-editor",
+        "yzhang.markdown-all-in-one",
+        "shd101wyy.markdown-preview-enhanced",
+        "bierner.markdown-preview-github-styles",
+        "DavidAnson.vscode-markdownlint"
+      ]
+    }
+  }
+}

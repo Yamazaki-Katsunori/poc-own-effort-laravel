@@ -1,0 +1,38 @@
+{
+  "name": "Backend (Laravel)",
+  "dockerComposeFile": ["../../compose.yaml", "../compose.override.yaml"],
+  "service": "backend",
+  "workspaceFolder": "/workspace/backend",
+  // profiles: ["docs"] が付いていないサービス（frontend, backend, web, db）のみ起動
+  "runServices": ["backend", "web", "db"],
+  // 以前整理した「マウント後のオートロード生成」を初回作成時のみ実行
+  "postCreateCommand": "bash /workspace/.devcontainer/backend/scripts/post_create.sh",
+  // ウィンドウを閉じた時にコンテナを止めない（frontend と並行作業しやすいため）
+  "shutdownAction": "stopContainer",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "laravel.vscode-laravel",
+        "xdebug.php-debug",
+        "bmewburn.vscode-intelephense-client",
+        "eamodio.gitlens",
+        "bierner.markdown-preview-github-styles",
+        "mhutchie.git-graph",
+        "nickdemayo.vscode-json-editor",
+        "yzhang.markdown-all-in-one",
+        "redhat.vscode-xml",
+        "EditorConfig.EditorConfig",
+        "dotenv.dotenv-vscode",
+        "usernamehw.errorlens",
+        "neilbrayfield.php-docblocker",
+        "humao.rest-client",
+        "shd101wyy.markdown-preview-enhanced",
+        "FanaticPythoner.better-todo-tree",
+        "DavidAnson.vscode-markdownlint"
+      ],
+      "settings": {
+        "php.validate.executablePath": "/usr/local/bin/php"
+      }
+    }
+  }
+}

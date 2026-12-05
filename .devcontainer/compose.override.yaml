@@ -1,0 +1,17 @@
+# .devcontainer/compose.override.yaml
+services:
+  frontend:
+    volumes:
+      - .:/workspace
+      - frontend-node-modules:/app/node_modules
+      - frontend-node-modules:/workspace/frontend/node_modules
+
+  backend:
+    volumes:
+      - .:/workspace
+      - backend-vendor:/var/www/html/vendor
+      - backend-vendor:/workspace/backend/vendor
+
+volumes:
+  frontend-node-modules:
+  backend-vendor:

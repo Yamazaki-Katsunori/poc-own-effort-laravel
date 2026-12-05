@@ -55,7 +55,6 @@ services:
       - ./backend:/var/www/html
       - ./local/docker/web/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
-      - frontend
       - backend
     networks:
       - app-network

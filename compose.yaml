@@ -68,6 +68,12 @@ services:
       - POSTGRES_DB=${DB_DATABASE}
       - POSTGRES_USER=${DB_USERNAME}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
+    healthcheck:
+      test:  ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     volumes:
       - db-data:/var/lib/postgresql
       - ./local/docker/db/postgresql.conf:/etc/postgresql/postgresql.conf
@@ -82,11 +88,12 @@ services:
     volumes:
       - .:/work
     working_dir: /work
-    env_file:
-      - ./backend/.env
+    environment:
+      TBLS_DSN: ${DB_URL}
     entrypoint: tbls doc --rm-dist
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     # .tbls.yml に基づき Markdown と schema.json を出力
     networks:
       - app-network
@@ -94,8 +101,8 @@ services:
   # Liam ERD ビルド＆ローカルプレビュー用
   liam-erd:
     build:
-      context: .
-      dockerfile: ./local/docker/liam_erd
+      context: ./local/docker/liam_erd
+      dockerfile: ./Dockerfile
     profiles: ["docs"]
     volumes:
       - .:/work
@@ -106,7 +113,8 @@ services:
     #   sh -c "npx -y @liam-hq/cli erd build --format tbls --input docs/db/schema.json --output-dir docs/db/erd &&
     #          npx -y http-server docs/db/erd -p 8080 -c-1"
     depends_on:
-      - tbls
+      tbls:
+        condition: service_completed_successfully # tbls が正常終了してから起動
     networks:
       - app-network
 

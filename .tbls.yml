@@ -1,0 +1,14 @@
+dsn: ${DB_URL}
+docPath: docs/database
+
+# 除外対象のテーブル
+exclude:
+  - migrations
+  - cache
+  - cache_locks
+  - jobs
+  - job_batches
+  - failed_jobs
+  - sessions
+  - password_reset_tokens
+  - personal_access_tokens

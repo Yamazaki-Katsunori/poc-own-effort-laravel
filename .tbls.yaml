@@ -1,2 +1,0 @@
-dsn: ${DB_URL}
-docPath: docs/database

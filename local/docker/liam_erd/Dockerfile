@@ -1,12 +1,9 @@
 FROM node:lts-slim
 
-WORKDIR /work
+WORKDIR /workspace
 
-# 起動時に毎回ダウンロードしないよう事前にグローバルインストールしておく
+# 事前にグローバルインストール
 RUN npm install -g @liam-hq/cli http-server
 
-# コンテナ起動時に ERD をビルドしてサーバーを立ち上げる
-CMD ["sh", "-c", "erd build --format tbls --input docs/database/schema.json --output-dir docs/database/erd && http-server docs/database/erd -p 8080 -c-1"]
-
-# RUN sh -c "npx -y @liam-hq/cli erd build --format tbls --input docs/database/schema.json --output-dir docs/database/erd && \
-#     npx -y http-server docs/database/erd -p 8080 -c-1"
+# ポートを compose.yaml の転送先 (8080) に合わせる
+CMD ["sh", "-c", "npx --no-install @liam-hq/cli erd build --input docs/database/schema.json --format tbls --output-dir /tmp/erd && http-server /tmp/erd -p 8080 -c-1"]

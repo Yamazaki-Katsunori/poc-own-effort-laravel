@@ -69,7 +69,7 @@ services:
       - POSTGRES_USER=${DB_USERNAME}
       - POSTGRES_PASSWORD=${DB_PASSWORD}
     healthcheck:
-      test:  ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -85,12 +85,12 @@ services:
   tbls:
     image: ghcr.io/k1low/tbls:latest
     profiles: ["docs"]
+    working_dir: /workspace
     volumes:
-      - .:/work
-    working_dir: /work
+      - .:/workspace
     environment:
       TBLS_DSN: ${DB_URL}
-    entrypoint: tbls doc --rm-dist
+    command: doc --rm-dist --config /workspace/.tbls.yml # .tbls.ymlが読み込まれなかったので明示的に指定
     depends_on:
       db:
         condition: service_healthy
@@ -104,9 +104,9 @@ services:
       context: ./local/docker/liam_erd
       dockerfile: ./Dockerfile
     profiles: ["docs"]
+    working_dir: /workspace
     volumes:
-      - .:/work
-    working_dir: /work
+      - .:/workspace
     ports:
       - "8081:8080"
     # command: >

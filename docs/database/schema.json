@@ -1,0 +1,1331 @@
+{
+  "name": "poc_own_effrot_laravel",
+  "tables": [
+    {
+      "name": "public.users",
+      "type": "BASE TABLE",
+      "comment": "ユーザーテーブル",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('users_id_seq'::regclass)",
+          "comment": "自動採番ID"
+        },
+        {
+          "name": "uuid",
+          "type": "uuid",
+          "nullable": false,
+          "comment": "UUID: 一意のユーザーID"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "ユーザー名"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false,
+          "comment": "可逆暗号化したemail（通知送信・画面表示用 ※暗号化文字列が長くなるため TEXT 型）"
+        },
+        {
+          "name": "email_hash",
+          "type": "character(64)",
+          "nullable": false,
+          "comment": "SHA-256ハッシュ値（ログイン検索・重複登録防止用）"
+        },
+        {
+          "name": "email_verified_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true,
+          "comment": "メール認証用の認証日時 (新規ユーザー登録時のメール認証で利用)"
+        },
+        {
+          "name": "password",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "パスワード"
+        },
+        {
+          "name": "daily_working_hours",
+          "type": "numeric(4,1)",
+          "nullable": false,
+          "default": "'6'::numeric",
+          "comment": "1日の稼働時間（フェーズ3で user_settings へ切り分け検討）"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "users_pkey",
+          "def": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+          "table": "public.users",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "users_uuid_unique",
+          "def": "CREATE UNIQUE INDEX users_uuid_unique ON public.users USING btree (uuid)",
+          "table": "public.users",
+          "columns": [
+            "uuid"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "users_daily_working_hours_check",
+          "type": "CHECK",
+          "def": "CHECK (((daily_working_hours \u003e (0)::numeric) AND (daily_working_hours \u003c= (24)::numeric)))",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "daily_working_hours"
+          ]
+        },
+        {
+          "name": "users_daily_working_hours_not_null",
+          "type": "n",
+          "def": "NOT NULL daily_working_hours",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "daily_working_hours"
+          ]
+        },
+        {
+          "name": "users_email_hash_not_null",
+          "type": "n",
+          "def": "NOT NULL email_hash",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "email_hash"
+          ]
+        },
+        {
+          "name": "users_email_not_null",
+          "type": "n",
+          "def": "NOT NULL email",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "email"
+          ]
+        },
+        {
+          "name": "users_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "users_name_not_null",
+          "type": "n",
+          "def": "NOT NULL name",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "name"
+          ]
+        },
+        {
+          "name": "users_password_not_null",
+          "type": "n",
+          "def": "NOT NULL password",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "password"
+          ]
+        },
+        {
+          "name": "users_uuid_not_null",
+          "type": "n",
+          "def": "NOT NULL uuid",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        },
+        {
+          "name": "users_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "users_uuid_unique",
+          "type": "UNIQUE",
+          "def": "UNIQUE (uuid)",
+          "table": "public.users",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.tags",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('tags_id_seq'::regclass)"
+        },
+        {
+          "name": "name",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "slug",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "type",
+          "type": "varchar(255)",
+          "nullable": true
+        },
+        {
+          "name": "order_column",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "tags_pkey",
+          "def": "CREATE UNIQUE INDEX tags_pkey ON public.tags USING btree (id)",
+          "table": "public.tags",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "tags_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.tags",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "tags_name_not_null",
+          "type": "n",
+          "def": "NOT NULL name",
+          "table": "public.tags",
+          "referenced_table": "",
+          "columns": [
+            "name"
+          ]
+        },
+        {
+          "name": "tags_slug_not_null",
+          "type": "n",
+          "def": "NOT NULL slug",
+          "table": "public.tags",
+          "referenced_table": "",
+          "columns": [
+            "slug"
+          ]
+        },
+        {
+          "name": "tags_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.tags",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.taggables",
+      "type": "BASE TABLE",
+      "columns": [
+        {
+          "name": "tag_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "taggable_type",
+          "type": "varchar(255)",
+          "nullable": false
+        },
+        {
+          "name": "taggable_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "taggables_taggable_type_taggable_id_index",
+          "def": "CREATE INDEX taggables_taggable_type_taggable_id_index ON public.taggables USING btree (taggable_type, taggable_id)",
+          "table": "public.taggables",
+          "columns": [
+            "taggable_type",
+            "taggable_id"
+          ]
+        },
+        {
+          "name": "taggables_tag_id_taggable_id_taggable_type_unique",
+          "def": "CREATE UNIQUE INDEX taggables_tag_id_taggable_id_taggable_type_unique ON public.taggables USING btree (tag_id, taggable_id, taggable_type)",
+          "table": "public.taggables",
+          "columns": [
+            "tag_id",
+            "taggable_id",
+            "taggable_type"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "taggables_tag_id_not_null",
+          "type": "n",
+          "def": "NOT NULL tag_id",
+          "table": "public.taggables",
+          "referenced_table": "",
+          "columns": [
+            "tag_id"
+          ]
+        },
+        {
+          "name": "taggables_taggable_id_not_null",
+          "type": "n",
+          "def": "NOT NULL taggable_id",
+          "table": "public.taggables",
+          "referenced_table": "",
+          "columns": [
+            "taggable_id"
+          ]
+        },
+        {
+          "name": "taggables_taggable_type_not_null",
+          "type": "n",
+          "def": "NOT NULL taggable_type",
+          "table": "public.taggables",
+          "referenced_table": "",
+          "columns": [
+            "taggable_type"
+          ]
+        },
+        {
+          "name": "taggables_tag_id_foreign",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE",
+          "table": "public.taggables",
+          "referenced_table": "public.tags",
+          "columns": [
+            "tag_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "taggables_tag_id_taggable_id_taggable_type_unique",
+          "type": "UNIQUE",
+          "def": "UNIQUE (tag_id, taggable_id, taggable_type)",
+          "table": "public.taggables",
+          "referenced_table": "",
+          "columns": [
+            "tag_id",
+            "taggable_id",
+            "taggable_type"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.projects",
+      "type": "BASE TABLE",
+      "comment": "プロジェクト管理テーブル",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('projects_id_seq'::regclass)",
+          "comment": "自動採番ID"
+        },
+        {
+          "name": "uuid",
+          "type": "uuid",
+          "nullable": false,
+          "comment": "UUID: 一意のプロジェクトID"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": false,
+          "comment": "ユーザーテーブルのID : FK"
+        },
+        {
+          "name": "title",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "プロジェクト名（空文字禁止）"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": true,
+          "comment": "プロジェクトの概要・内容"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "projects_pkey",
+          "def": "CREATE UNIQUE INDEX projects_pkey ON public.projects USING btree (id)",
+          "table": "public.projects",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "projects_uuid_unique",
+          "def": "CREATE UNIQUE INDEX projects_uuid_unique ON public.projects USING btree (uuid)",
+          "table": "public.projects",
+          "columns": [
+            "uuid"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "projects_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "projects_title_not_empty",
+          "type": "CHECK",
+          "def": "CHECK ((TRIM(BOTH FROM title) \u003c\u003e ''::text))",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "projects_title_not_null",
+          "type": "n",
+          "def": "NOT NULL title",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "projects_user_id_not_null",
+          "type": "n",
+          "def": "NOT NULL user_id",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "projects_uuid_not_null",
+          "type": "n",
+          "def": "NOT NULL uuid",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        },
+        {
+          "name": "1",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE",
+          "table": "public.projects",
+          "referenced_table": "public.users",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "projects_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "projects_uuid_unique",
+          "type": "UNIQUE",
+          "def": "UNIQUE (uuid)",
+          "table": "public.projects",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.skill_matrices",
+      "type": "BASE TABLE",
+      "comment": "スキル_マトリクステーブル",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('skill_matrices_id_seq'::regclass)",
+          "comment": "自動採番ID"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": false,
+          "comment": "ユーザーテーブルのID: FK"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "マトリクス名（例: 実装経験あり × 既知技術）"
+        },
+        {
+          "name": "implementation_exp",
+          "type": "smallint",
+          "nullable": false,
+          "comment": "実装経験区分（1: あり / 2: なし）"
+        },
+        {
+          "name": "tech_exp",
+          "type": "smallint",
+          "nullable": false,
+          "comment": "技術経験区分（1: あり / 2: なし）"
+        },
+        {
+          "name": "most_likely_multiplier",
+          "type": "numeric(4,2)",
+          "nullable": false,
+          "default": "'1'::numeric",
+          "comment": "最頻値の割増係数（例: 1.20 倍）"
+        },
+        {
+          "name": "pessimistic_multiplier",
+          "type": "numeric(4,2)",
+          "nullable": false,
+          "default": "'1'::numeric",
+          "comment": "最悪値の割増係数（例: 2.50 倍）"
+        },
+        {
+          "name": "description",
+          "type": "varchar(255)",
+          "nullable": true,
+          "comment": "判断基準の補足説明"
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "comment": "プルダウン表示時の並び順"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "skill_matrices_pkey",
+          "def": "CREATE UNIQUE INDEX skill_matrices_pkey ON public.skill_matrices USING btree (id)",
+          "table": "public.skill_matrices",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "skill_matrices_experience_range_check",
+          "type": "CHECK",
+          "def": "CHECK (((implementation_exp = ANY (ARRAY[1, 2])) AND (tech_exp = ANY (ARRAY[1, 2]))))",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "implementation_exp",
+            "tech_exp"
+          ]
+        },
+        {
+          "name": "skill_matrices_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "skill_matrices_implementation_exp_not_null",
+          "type": "n",
+          "def": "NOT NULL implementation_exp",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "implementation_exp"
+          ]
+        },
+        {
+          "name": "skill_matrices_most_likely_multiplier_not_null",
+          "type": "n",
+          "def": "NOT NULL most_likely_multiplier",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "most_likely_multiplier"
+          ]
+        },
+        {
+          "name": "skill_matrices_multipliers_order_check",
+          "type": "CHECK",
+          "def": "CHECK (((most_likely_multiplier \u003e= 1.00) AND (pessimistic_multiplier \u003e= most_likely_multiplier)))",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "most_likely_multiplier",
+            "pessimistic_multiplier"
+          ]
+        },
+        {
+          "name": "skill_matrices_name_not_empty_check",
+          "type": "CHECK",
+          "def": "CHECK ((TRIM(BOTH FROM name) \u003c\u003e ''::text))",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "name"
+          ]
+        },
+        {
+          "name": "skill_matrices_name_not_null",
+          "type": "n",
+          "def": "NOT NULL name",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "name"
+          ]
+        },
+        {
+          "name": "skill_matrices_pessimistic_multiplier_not_null",
+          "type": "n",
+          "def": "NOT NULL pessimistic_multiplier",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "pessimistic_multiplier"
+          ]
+        },
+        {
+          "name": "skill_matrices_sort_order_check",
+          "type": "CHECK",
+          "def": "CHECK ((sort_order \u003e= 0))",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "sort_order"
+          ]
+        },
+        {
+          "name": "skill_matrices_sort_order_not_null",
+          "type": "n",
+          "def": "NOT NULL sort_order",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "sort_order"
+          ]
+        },
+        {
+          "name": "skill_matrices_tech_exp_not_null",
+          "type": "n",
+          "def": "NOT NULL tech_exp",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "tech_exp"
+          ]
+        },
+        {
+          "name": "skill_matrices_user_id_not_null",
+          "type": "n",
+          "def": "NOT NULL user_id",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "1",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE",
+          "table": "public.skill_matrices",
+          "referenced_table": "public.users",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "skill_matrices_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.skill_matrices",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.issues",
+      "type": "BASE TABLE",
+      "comment": "イシューテーブル",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('issues_id_seq'::regclass)",
+          "comment": "自動採番ID"
+        },
+        {
+          "name": "uuid",
+          "type": "uuid",
+          "nullable": false,
+          "comment": "UUID: 一意のIssueID"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "comment": "プロジェクトテーブルのID: FK"
+        },
+        {
+          "name": "title",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "Issueタイトル（空文字禁止）"
+        },
+        {
+          "name": "status",
+          "type": "smallint",
+          "nullable": false,
+          "default": "'1'::smallint",
+          "comment": "ステータス (1:未対応, 2:対応中, 3:対応完了, 4:保留)"
+        },
+        {
+          "name": "memo",
+          "type": "text",
+          "nullable": true,
+          "comment": "Markdown形式のメモ・本文"
+        },
+        {
+          "name": "due_date",
+          "type": "date",
+          "nullable": true,
+          "comment": "期限日（手動設定）"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true,
+          "comment": "開始日時（「対応中」変更時に自動記録）"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true,
+          "comment": "完了日時（「対応完了」変更時に自動記録）"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "issues_pkey",
+          "def": "CREATE UNIQUE INDEX issues_pkey ON public.issues USING btree (id)",
+          "table": "public.issues",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "issues_uuid_unique",
+          "def": "CREATE UNIQUE INDEX issues_uuid_unique ON public.issues USING btree (uuid)",
+          "table": "public.issues",
+          "columns": [
+            "uuid"
+          ]
+        },
+        {
+          "name": "issues_status_index",
+          "def": "CREATE INDEX issues_status_index ON public.issues USING btree (status)",
+          "table": "public.issues",
+          "columns": [
+            "status"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "issues_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "issues_project_id_not_null",
+          "type": "n",
+          "def": "NOT NULL project_id",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "project_id"
+          ]
+        },
+        {
+          "name": "issues_status_check",
+          "type": "CHECK",
+          "def": "CHECK ((status = ANY (ARRAY[1, 2, 3, 4])))",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "issues_status_dates_check",
+          "type": "CHECK",
+          "def": "CHECK ((((status = 1) AND (started_at IS NULL) AND (completed_at IS NULL)) OR ((status = 2) AND (started_at IS NOT NULL) AND (completed_at IS NULL)) OR ((status = 3) AND (started_at IS NOT NULL) AND (completed_at IS NOT NULL) AND (started_at \u003c= completed_at)) OR ((status = 4) AND (completed_at IS NULL))))",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "status",
+            "started_at",
+            "completed_at"
+          ]
+        },
+        {
+          "name": "issues_status_not_null",
+          "type": "n",
+          "def": "NOT NULL status",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "status"
+          ]
+        },
+        {
+          "name": "issues_title_not_empty",
+          "type": "CHECK",
+          "def": "CHECK ((TRIM(BOTH FROM title) \u003c\u003e ''::text))",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "issues_title_not_null",
+          "type": "n",
+          "def": "NOT NULL title",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "issues_uuid_not_null",
+          "type": "n",
+          "def": "NOT NULL uuid",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        },
+        {
+          "name": "1",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE",
+          "table": "public.issues",
+          "referenced_table": "public.projects",
+          "columns": [
+            "project_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "issues_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "issues_uuid_unique",
+          "type": "UNIQUE",
+          "def": "UNIQUE (uuid)",
+          "table": "public.issues",
+          "referenced_table": "",
+          "columns": [
+            "uuid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public.tasks",
+      "type": "BASE TABLE",
+      "comment": "タスクテーブル",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "default": "nextval('tasks_id_seq'::regclass)",
+          "comment": "自動採番ID"
+        },
+        {
+          "name": "issue_id",
+          "type": "bigint",
+          "nullable": false,
+          "comment": "IssueテーブルのID: FK"
+        },
+        {
+          "name": "skill_matrix_id",
+          "type": "bigint",
+          "nullable": true,
+          "comment": "Skill_MatricesテーブルのID: FK"
+        },
+        {
+          "name": "title",
+          "type": "varchar(255)",
+          "nullable": false,
+          "comment": "タスクタイトル（最小単位の作業項目名）"
+        },
+        {
+          "name": "is_completed",
+          "type": "boolean",
+          "nullable": false,
+          "default": "false",
+          "comment": "タスク完了チェックボックス用"
+        },
+        {
+          "name": "optimistic_hours",
+          "type": "numeric(5,1)",
+          "nullable": false,
+          "default": "'0'::numeric",
+          "comment": "最良値（ユーザー入力基準値・時間単位）"
+        },
+        {
+          "name": "most_likely_hours",
+          "type": "numeric(5,1)",
+          "nullable": false,
+          "default": "'0'::numeric",
+          "comment": "最頻値（時間単位）"
+        },
+        {
+          "name": "pessimistic_hours",
+          "type": "numeric(5,1)",
+          "nullable": false,
+          "default": "'0'::numeric",
+          "comment": "最悪値（時間単位）"
+        },
+        {
+          "name": "sort_order",
+          "type": "integer",
+          "nullable": false,
+          "default": "0",
+          "comment": "UI上の表示順制御用"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(0) without time zone",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "tasks_pkey",
+          "def": "CREATE UNIQUE INDEX tasks_pkey ON public.tasks USING btree (id)",
+          "table": "public.tasks",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "tasks_issue_id_index",
+          "def": "CREATE INDEX tasks_issue_id_index ON public.tasks USING btree (issue_id)",
+          "table": "public.tasks",
+          "columns": [
+            "issue_id"
+          ]
+        },
+        {
+          "name": "tasks_skill_matrix_id_index",
+          "def": "CREATE INDEX tasks_skill_matrix_id_index ON public.tasks USING btree (skill_matrix_id)",
+          "table": "public.tasks",
+          "columns": [
+            "skill_matrix_id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "tasks_hours_order_check",
+          "type": "CHECK",
+          "def": "CHECK (((optimistic_hours \u003e= (0)::numeric) AND (most_likely_hours \u003e= optimistic_hours) AND (pessimistic_hours \u003e= most_likely_hours)))",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "optimistic_hours",
+            "most_likely_hours",
+            "pessimistic_hours"
+          ]
+        },
+        {
+          "name": "tasks_id_not_null",
+          "type": "n",
+          "def": "NOT NULL id",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "tasks_is_completed_not_null",
+          "type": "n",
+          "def": "NOT NULL is_completed",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "is_completed"
+          ]
+        },
+        {
+          "name": "tasks_issue_id_not_null",
+          "type": "n",
+          "def": "NOT NULL issue_id",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "issue_id"
+          ]
+        },
+        {
+          "name": "tasks_most_likely_hours_not_null",
+          "type": "n",
+          "def": "NOT NULL most_likely_hours",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "most_likely_hours"
+          ]
+        },
+        {
+          "name": "tasks_optimistic_hours_not_null",
+          "type": "n",
+          "def": "NOT NULL optimistic_hours",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "optimistic_hours"
+          ]
+        },
+        {
+          "name": "tasks_pessimistic_hours_not_null",
+          "type": "n",
+          "def": "NOT NULL pessimistic_hours",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "pessimistic_hours"
+          ]
+        },
+        {
+          "name": "tasks_sort_order_check",
+          "type": "CHECK",
+          "def": "CHECK ((sort_order \u003e= 0))",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "sort_order"
+          ]
+        },
+        {
+          "name": "tasks_sort_order_not_null",
+          "type": "n",
+          "def": "NOT NULL sort_order",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "sort_order"
+          ]
+        },
+        {
+          "name": "tasks_title_not_empty",
+          "type": "CHECK",
+          "def": "CHECK ((TRIM(BOTH FROM title) \u003c\u003e ''::text))",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "tasks_title_not_null",
+          "type": "n",
+          "def": "NOT NULL title",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "title"
+          ]
+        },
+        {
+          "name": "tasks_skill_matrix_id_foreign",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (skill_matrix_id) REFERENCES skill_matrices(id) ON DELETE SET NULL",
+          "table": "public.tasks",
+          "referenced_table": "public.skill_matrices",
+          "columns": [
+            "skill_matrix_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "tasks_issue_id_foreign",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE",
+          "table": "public.tasks",
+          "referenced_table": "public.issues",
+          "columns": [
+            "issue_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "tasks_pkey",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "public.tasks",
+          "referenced_table": "",
+          "columns": [
+            "id"
+          ]
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "table": "public.taggables",
+      "columns": [
+        "tag_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.tags",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.projects",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.skill_matrices",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.users",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.issues",
+      "columns": [
+        "project_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.projects",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE"
+    },
+    {
+      "table": "public.tasks",
+      "columns": [
+        "skill_matrix_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.skill_matrices",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "FOREIGN KEY (skill_matrix_id) REFERENCES skill_matrices(id) ON DELETE SET NULL"
+    },
+    {
+      "table": "public.tasks",
+      "columns": [
+        "issue_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "public.issues",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE"
+    }
+  ],
+  "driver": {
+    "name": "postgres",
+    "database_version": "PostgreSQL 18.7 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "meta": {
+      "current_schema": "public",
+      "search_paths": [
+        "user",
+        "public"
+      ],
+      "dict": {
+        "Functions": "Stored procedures and functions"
+      }
+    }
+  }
+}

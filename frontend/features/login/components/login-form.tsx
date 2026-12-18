@@ -21,14 +21,16 @@ import { useState } from 'react';
 import { loginSchema, type LoginFormValues } from '@/features/login/schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useLogin } from '@/features/login/use-login';
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
+  const { submitLogin, isPending, isError, errorMessage } = useLogin();
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -37,18 +39,14 @@ export function LoginForm() {
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
-    try {
-      console.log('送信データ:', data);
-      await new Promise((resolve) => setTimeout(resolve, 1000)); // 擬似待機
-    } catch (error) {
-      console.log('ログインエラー:', error);
-    }
-  };
-
   return (
-    <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form className="space-y-6" onSubmit={handleSubmit(submitLogin)} noValidate>
       <CardContent>
+        {isError && (
+          <div className="bg-destructive/15 text-destructive rounded-md p-3 text-sm">
+            {errorMessage}
+          </div>
+        )}
         <FieldGroup>
           <Field data-invalid={!!errors.email}>
             <FieldLabel htmlFor="email">メールアドレス</FieldLabel>
@@ -94,9 +92,9 @@ export function LoginForm() {
           type="submit"
           className={''}
           variant={'default'}
-          disabled={isSubmitting}
+          disabled={isPending}
         >
-          {isSubmitting ? 'ログイン中...' : 'ログイン'}
+          {isPending ? 'ログイン中...' : 'ログイン'}
         </Button>
       </CardFooter>
     </form>

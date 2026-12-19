@@ -1,4 +1,4 @@
-import { LoginFormValues } from '@/features/auth/schema';
+import { LoginFormValues } from '@/features/auth/schemas/schema';
 
 export type LoginResponse = {
   user: {

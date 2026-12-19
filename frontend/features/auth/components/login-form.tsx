@@ -18,7 +18,10 @@ import {
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-import { loginSchema, type LoginFormValues } from '@/features/auth/schema';
+import {
+  loginSchema,
+  type LoginFormValues,
+} from '@/features/auth/schemas/schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLogin } from '@/features/auth/use-login';

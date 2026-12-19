@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { LoginFormValues } from '@/features/auth/schema';
+import { LoginFormValues } from '@/features/auth/schemas/schema';
 import { loginApi } from '@/features/auth/api';
 import { useRouter } from 'next/navigation';
 

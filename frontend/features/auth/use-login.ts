@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { LoginFormValues } from '@/features/login/schema';
-import { loginApi } from '@/features/login/api';
+import { LoginFormValues } from '@/features/auth/schema';
+import { loginApi } from '@/features/auth/api';
 import { useRouter } from 'next/navigation';
 
 // TODO: ログインカスタムHook

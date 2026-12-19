@@ -18,10 +18,10 @@ import {
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 
-import { loginSchema, type LoginFormValues } from '@/features/login/schema';
+import { loginSchema, type LoginFormValues } from '@/features/auth/schema';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLogin } from '@/features/login/use-login';
+import { useLogin } from '@/features/auth/use-login';
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);

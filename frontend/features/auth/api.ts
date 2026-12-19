@@ -1,4 +1,4 @@
-import { LoginFormValues } from '@/features/login/schema';
+import { LoginFormValues } from '@/features/auth/schema';
 
 export type LoginResponse = {
   user: {
@@ -9,6 +9,7 @@ export type LoginResponse = {
   token: string;
 };
 
+//TODO: ログインAPI
 export async function loginApi(data: LoginFormValues): Promise<LoginResponse> {
   // 将来バックエンドが完成したら、ここを環境変数（process.env.NEXT_PUBLIC_API_URL など）に差し替える
   const response = await fetch('/api/login', {
@@ -25,4 +26,15 @@ export async function loginApi(data: LoginFormValues): Promise<LoginResponse> {
   }
 
   return response.json();
+}
+
+// TODO: ログアウトAPI
+export async function logoutApi(): Promise<void> {
+  const response = await fetch('/api/logout', {
+    method: 'POST',
+  });
+
+  if (!response.ok) {
+    throw new Error('ログアウトに失敗しました');
+  }
 }

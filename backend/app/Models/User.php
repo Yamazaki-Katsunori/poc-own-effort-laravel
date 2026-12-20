@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Override;
 
 #[Table('users')]
@@ -29,7 +30,7 @@ use Override;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids ,Notifiable;
+    use HasApiTokens, HasFactory ,HasUuids, Notifiable;
 
     /**
      * UUIDを自動生成するカラムの指定

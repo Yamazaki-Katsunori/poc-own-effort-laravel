@@ -29,7 +29,7 @@ return new class extends Migration
 
         // TODO: issues用の制約
         DB::statement("ALTER TABLE issues ADD CONSTRAINT issues_title_not_empty CHECK (TRIM(title) <> '')");
-        DB::statement("ALTER TABLE issues ADD CONSTRAINT issues_status_check CHECK (status IN (1,2,3,4))");
+        DB::statement('ALTER TABLE issues ADD CONSTRAINT issues_status_check CHECK (status IN (1,2,3,4))');
 
         // ステータスと開始・完了日時の整合性および前後関係チェック
         DB::statement('

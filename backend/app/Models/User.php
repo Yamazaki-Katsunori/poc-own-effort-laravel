@@ -62,7 +62,7 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::saving(function (User $user) {
-            if ($user->isDirty('email') && $user->email !== null) {
+            if ($user->isDirty('email') && filled($user->email)) {
                 $user->email_hash = $user->email
                 |> trim(...)
                 |> strtolower(...)

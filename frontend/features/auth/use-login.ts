@@ -12,6 +12,7 @@ export function useLogin() {
     onSuccess: (result) => {
       console.log('ログイン成功: ', result);
 
+      // router.refresh();
       router.push('/home');
     },
     onError: (result) => {

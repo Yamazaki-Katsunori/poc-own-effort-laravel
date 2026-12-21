@@ -30,6 +30,8 @@ services:
     extra_hosts:
       # ★ 追加：Linux環境や一部の環境で host.docker.internal を有効にするためのお守り
       - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000" # コンテナ側が8000番なら "8000:8000"
     env_file:
       - ./backend/.env
     environment:

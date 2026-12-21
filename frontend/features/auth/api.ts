@@ -12,7 +12,7 @@ export type LoginResponse = {
 //TODO: ログインAPI
 export async function loginApi(data: LoginFormValues): Promise<LoginResponse> {
   // 将来バックエンドが完成したら、ここを環境変数（process.env.NEXT_PUBLIC_API_URL など）に差し替える
-  const response = await fetch('/api/login', {
+  const response = await fetch('/api/auth/login', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -30,7 +30,7 @@ export async function loginApi(data: LoginFormValues): Promise<LoginResponse> {
 
 // TODO: ログアウトAPI
 export async function logoutApi(): Promise<void> {
-  const response = await fetch('/api/logout', {
+  const response = await fetch('/api/auth/logout', {
     method: 'POST',
   });
 

@@ -16,7 +16,7 @@ final class AuthUserData extends Data
     /**
      * FIXME: 一旦モデルからとしているが、Entityからに変更しようと思っている
      */
-    public static function formModel(User $user): self
+    public static function fromModel(User $user): self
     {
         return new self(
             id: (string) $user->id,

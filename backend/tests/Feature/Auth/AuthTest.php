@@ -7,15 +7,17 @@ use Illuminate\Support\Facades\Hash;
 uses(RefreshDatabase::class);
 
 test('正しい認証情報でログインするとユーザー情報とトークンが返却される', function () {
+    // $this->withoutExceptionHandling();
+
     $user = User::factory()->create([
         'name' => 'テストユーザー',
         'email' => 'test@example.com',
-        'password' => Hash::make('password123'),
+        'password' => Hash::make('password'),
     ]);
 
     $response = $this->postJson('/api/login', [
         'email' => 'test@example.com',
-        'password' => 'password123',
+        'password' => 'password',
     ]);
 
     $response

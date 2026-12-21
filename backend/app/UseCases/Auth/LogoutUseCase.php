@@ -8,8 +8,6 @@ final readonly class LogoutUseCase
 {
     public function __invoke(User $user): void
     {
-        $token = $user->currentAccessToken();
-
-        $token?->delete();
+        $user->currentAccessToken()->delete();
     }
 }

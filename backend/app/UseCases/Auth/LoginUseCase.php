@@ -26,16 +26,6 @@ final readonly class LoginUseCase
         $emailHash = hash('sha256', mb_strtolower($data->email));
         $user = $this->userRepository->findByEmailHash($emailHash);
 
-        // 一時的なデバッグログ（確認後削除）
-        logger()->debug('LoginDebug', [
-            'db_name' => config('database.connections.pgsql.database'),
-            'email_hash' => $emailHash,
-            'user_found' => $user !== null,
-            'password_input' => $data->password,
-            'password_db' => $user?->password,
-            'hash_check' => $user ? Hash::check($data->password, $user->password) : false,
-        ]);
-
         if (! $user || ! Hash::check($data->password, $user->password)) {
             throw new AuthenticationException(__('auth.failed'));
         }

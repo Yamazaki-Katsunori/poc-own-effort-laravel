@@ -1,4 +1,5 @@
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { HeaderUserDisplay } from '@/features/auth/components/header-user-display';
 import { LogoutButton } from '@/features/auth/components/logout-button';
 import { AppSidebar } from '@/shared/components/app-sidebar';
 
@@ -17,6 +18,7 @@ export default function ProtectedLayout({
         {/* 上部ミニヘッダー（サイドバーの開閉ボタンを配置） */}
         <header className="flex h-14 items-center justify-between border-b px-4">
           <SidebarTrigger />
+          <HeaderUserDisplay />
           <LogoutButton />
         </header>
 

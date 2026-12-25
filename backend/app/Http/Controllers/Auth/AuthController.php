@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Data\Auth\LoginRequestData;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Resources\Auth\LoginResource;
 use App\UseCases\Auth\LoginUseCase;
 use App\UseCases\Auth\LogoutUseCase;
 use Illuminate\Auth\AuthenticationException;
@@ -20,12 +21,14 @@ final class AuthController extends Controller
     ) {}
 
     /** login */
-    public function login(LoginRequestData $data): JsonResponse
+    public function login(LoginRequest $loginRequest): LoginResource|JsonResponse
     {
         try {
-            $response = ($this->loginUseCase)($data);
+            $response = ($this->loginUseCase)($loginRequest->toDto());
 
-            return response()->json($response, Response::HTTP_OK);
+            return new LoginResource($response);
+
+            // return response()->json($response, Response::HTTP_OK);
         } catch (AuthenticationException $e) {
             return response()->json([
                 'message' => $e->getMessage(),

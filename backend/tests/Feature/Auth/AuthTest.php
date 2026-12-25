@@ -23,7 +23,7 @@ test('正しい認証情報でログインするとユーザー情報とトー�
     $response
         ->assertOk()
         ->assertJsonStructure([
-            'user' => ['id', 'name', 'email'],
+            'user' => ['uuid', 'name', 'email'],
             'token',
         ])
         ->assertJsonPath('user.email', 'test@example.com');

@@ -8,7 +8,7 @@ use App\Models\User;
 final readonly class AuthUserData extends BaseData
 {
     public function __construct(
-        public readonly string $id,
+        public readonly string $uuid,
         public readonly string $name,
         public readonly string $email,
     ) {}
@@ -19,7 +19,7 @@ final readonly class AuthUserData extends BaseData
     public static function fromModel(User $user): self
     {
         return new self(
-            id: (string) $user->id,
+            uuid: (string) $user->uuid,
             name: $user->name,
             email: $user->email,
         );

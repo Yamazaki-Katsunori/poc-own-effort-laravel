@@ -12,7 +12,6 @@ describe('GET /api/me', function () {
         $user = User::factory()->create([
             'name' => '山田 太郎',
             'email' => 'taro@example.com',
-            'daily_working_hours' => 6.0,
         ]);
 
         Sanctum::actingAs($user);
@@ -25,7 +24,6 @@ describe('GET /api/me', function () {
                 'uuid' => (string) $user->uuid,
                 'name' => '山田 太郎',
                 'email' => 'taro@example.com',
-                'daily_working_hours' => 6.0,
             ]);
     });
 

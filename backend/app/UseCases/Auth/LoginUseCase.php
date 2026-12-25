@@ -23,7 +23,10 @@ final readonly class LoginUseCase
      */
     public function __invoke(LoginRequestData $data): LoginResponseData
     {
-        $emailHash = hash('sha256', mb_strtolower($data->email));
+        $emailHash = $data->email
+        |>mb_strtolower(...)
+        |> (fn ($value): string => hash('sha256', $value));
+
         $user = $this->userRepository->findByEmailHash($emailHash);
 
         if (! $user || ! Hash::check($data->password, $user->password)) {

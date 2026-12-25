@@ -2,13 +2,13 @@
 
 namespace App\Data\Auth;
 
+use App\Data\BaseData;
 use App\Models\User;
-use Spatie\LaravelData\Data;
 
-final class AuthUserData extends Data
+final readonly class AuthUserData extends BaseData
 {
     public function __construct(
-        public readonly string $id,
+        public readonly string $uuid,
         public readonly string $name,
         public readonly string $email,
     ) {}
@@ -19,7 +19,7 @@ final class AuthUserData extends Data
     public static function fromModel(User $user): self
     {
         return new self(
-            id: (string) $user->id,
+            uuid: (string) $user->uuid,
             name: $user->name,
             email: $user->email,
         );

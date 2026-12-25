@@ -2,9 +2,9 @@
 
 namespace App\Data\Auth;
 
-use Spatie\LaravelData\Data;
+use App\Data\BaseData;
 
-final class LoginResponseData extends Data
+final readonly class LoginResponseData extends BaseData
 {
     public function __construct(
         public readonly AuthUserData $user,

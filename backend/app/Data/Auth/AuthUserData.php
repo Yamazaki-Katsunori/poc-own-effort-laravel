@@ -2,10 +2,10 @@
 
 namespace App\Data\Auth;
 
+use App\Data\BaseData;
 use App\Models\User;
-use Spatie\LaravelData\Data;
 
-final class AuthUserData extends Data
+final readonly class AuthUserData extends BaseData
 {
     public function __construct(
         public readonly string $id,

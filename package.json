@@ -1,0 +1,14 @@
+{
+  "name": "poc-own-effort",
+  "version": "1.0.0",
+  "private": true,
+  "description": "1. 開発における仕様変更や技術的な不確実性を考慮し、**担当者個人の抱えているタスク**を統計的なアプローチ（3点見積もり）を用いて**見積もり工数を算出・管理のサポートを行う**Webアプリケーションです。 2. 現場での開発経験やドメイン知識を意識し、下記の機能を備える点が特徴です。   - 「仕様変更に伴うタスクの割り切り」   - 「エンジニアの経験値に応じたロジカルなバッファ計算」   - 「ステータス連動による実績ログの自動化」",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "api:doc": "docker exec poc-own-effort-laravel-backend-1 php artisan scramble:export --path=/workspace/docs/api/openapi.json",
+    "api:preview":  "redocly preview --project-dir docs/api"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.99.0"
+  }
+}

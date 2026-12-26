@@ -2,9 +2,15 @@
 
 namespace App\Http\Resources\Auth;
 
+use App\Data\Auth\LoginResponseData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin LoginResponseData
+ *
+ * @property-read LoginResponseData $resource
+ */
 class LoginResource extends JsonResource
 {
     /**

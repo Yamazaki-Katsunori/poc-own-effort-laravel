@@ -1,10 +1,18 @@
 import { NextResponse } from 'next/server';
+import type {
+  AuthLogin401,
+  LoginRequest,
+  LoginResource,
+  ValidationExceptionResponse,
+} from '@/shared/api/generated/schemas';
 
 const API_BASE_URL = process.env.API_BASE_URL ?? 'http://backend:8000';
 
+type LoginErrorResponse = Partial<ValidationExceptionResponse & AuthLogin401>;
+
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = (await request.json()) as LoginRequest;
 
     // 1. Laravel サーバーへログインリクエストを転送
     const laravelRes = await fetch(`${API_BASE_URL}/api/login`, {
@@ -16,18 +24,22 @@ export async function POST(request: Request) {
       body: JSON.stringify(body),
     });
 
-    const data = await laravelRes.json();
-
     // 2. 認証失敗（401）やバリデーションエラー（422）の場合はそのままステータスとメッセージを返す
     if (!laravelRes.ok) {
+      const errorData = (await laravelRes
+        .json()
+        .catch(() => ({}))) as LoginErrorResponse;
+
       return NextResponse.json(
         {
-          message: data.message ?? 'ログインに失敗しました',
-          errors: data.errors,
+          message: errorData.message ?? 'ログインに失敗しました',
+          errors: errorData.errors,
         },
         { status: laravelRes.status }
       );
     }
+
+    const data = (await laravelRes.json()) as LoginResource;
 
     // 3. 成功時：ユーザー情報だけをレスポンスボディに入れ、トークンは HttpOnly Cookie に格納
     const response = NextResponse.json({ user: data.user }, { status: 200 });
@@ -39,10 +51,6 @@ export async function POST(request: Request) {
       path: '/',
       maxAge: 60 * 60 * 24, // 24時間
     });
-
-    console.debug(
-      `response.cookies.get: ${response.cookies.get('access_token')}`
-    );
 
     return response;
   } catch (error) {

@@ -1,3 +1,4 @@
+import { LoginRequest } from '@/shared/api/generated/schemas';
 import { z } from 'zod';
 
 export const loginSchema = z.object({
@@ -9,16 +10,7 @@ export const loginSchema = z.object({
     .string()
     .min(1, 'パスワードを入力してください')
     .min(8, 'パスワードは8文字以上で入力してください'),
-});
-
-// GET : /api/me schema
-export const meUserSchema = z.object({
-  uuid: z.string(),
-  name: z.string(),
-  email: z.string(),
-  daily_working_hours: z.number(),
-});
+}) satisfies z.ZodType<LoginRequest>;
 
 // スキーマから TypeScript の型を自動生成
 export type LoginFormValues = z.infer<typeof loginSchema>;
-export type MeUserValues = z.infer<typeof meUserSchema>;

@@ -1,13 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
-import { proxyFetch } from '@/shared/lib/api-client';
-import type { MeUserValues } from '@/features/auth/schemas/schema';
+import {
+  getMeQueryKey,
+  useMe as useGeneratedMe,
+} from '@/shared/api/generated/endpoints/me/me';
 
-export const meQueryKey = ['auth', 'me'] as const;
+// 既存のキャッシュ無効化処理などで参照されている場合に備えて維持
+export const meQueryKey = getMeQueryKey();
 
 export function useMe() {
-  return useQuery({
-    queryKey: meQueryKey,
-    queryFn: () => proxyFetch<MeUserValues>('/me'),
-    staleTime: 5 * 60 * 1000, // 5分間はキャッシュを再利用
+  return useGeneratedMe({
+    query: {
+      staleTime: 5 * 60 * 1000, // 5分間はキャッシュを再利用
+    },
   });
 }

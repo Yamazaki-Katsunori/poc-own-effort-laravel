@@ -11,6 +11,12 @@ use Illuminate\Support\Collection;
 
 final class ProjectRepository implements ProjectRepositoryInterface
 {
+    private const int HOURS_PRECISION = 1;
+
+    private const int PERT_MOST_LIKELY_WEIGHT = 4;
+
+    private const int PERT_DIVISOR = 6;
+
     /**
      * @return Collection<int, ProjectSummaryData>
      */
@@ -63,17 +69,18 @@ final class ProjectRepository implements ProjectRepositoryInterface
 
     private function toSummaryData(Project $project, float $dailyWorkingHours): ProjectSummaryData
     {
-        $optimistic = round((float) ($project->optimistic_hours_sum ?? 0.0), 1);
-        $mostLikely = round((float) ($project->most_likely_hours_sum ?? 0.0), 1);
-        $pessimistic = round((float) ($project->pessimistic_hours_sum ?? 0.0), 1);
+        $rawOptimistic = (float) ($project->optimistic_hours_sum ?? 0.0);
+        $rawMostLikely = (float) ($project->most_likely_hours_sum ?? 0.0);
+        $rawPessimistic = (float) ($project->pessimistic_hours_sum ?? 0.0);
 
-        // PERT 期待値: (O + 4M + P) / 6
-        $expected = round(($optimistic + 4 * $mostLikely + $pessimistic) / 6, 1);
+        $expected = $this->calculatePertExpectedHours(
+            $rawOptimistic,
+            $rawMostLikely,
+            $rawPessimistic,
+        ) |> $this->roundHours(...);
 
-        // 稼働日数目安（ゼロ除算ガード付き）
-        $estimatedDays = $dailyWorkingHours > 0
-            ? round($expected / $dailyWorkingHours, 1)
-            : 0.0;
+        $estimatedDays = $this->calculateEstimatedDays($expected, $dailyWorkingHours)
+            |> $this->roundHours(...);
 
         return new ProjectSummaryData(
             uuid: $project->uuid,
@@ -81,13 +88,36 @@ final class ProjectRepository implements ProjectRepositoryInterface
             description: $project->description,
             issue_count: (int) ($project->issues_count ?? 0),
             completed_issue_count: (int) ($project->completed_issues_count ?? 0),
-            optimistic_hours: $optimistic,
-            most_likely_hours: $mostLikely,
-            pessimistic_hours: $pessimistic,
+            optimistic_hours: $rawOptimistic |> $this->roundHours(...),
+            most_likely_hours: $rawMostLikely |> $this->roundHours(...),
+            pessimistic_hours: $rawPessimistic |> $this->roundHours(...),
             expected_hours: $expected,
             estimated_days: $estimatedDays,
             created_at: $project->created_at?->toISOString() ?? '',
             updated_at: $project->updated_at?->toISOString() ?? '',
         );
+    }
+
+    private function calculatePertExpectedHours(
+        float $optimistic,
+        float $mostLikely,
+        float $pessimistic,
+    ): float {
+        return ($optimistic + self::PERT_MOST_LIKELY_WEIGHT * $mostLikely + $pessimistic)
+            / self::PERT_DIVISOR;
+    }
+
+    private function calculateEstimatedDays(float $expectedHours, float $dailyWorkingHours): float
+    {
+        if ($dailyWorkingHours <= 0.0) {
+            return 0.0;
+        }
+
+        return $expectedHours / $dailyWorkingHours;
+    }
+
+    private function roundHours(float $value): float
+    {
+        return round($value, self::HOURS_PRECISION);
     }
 }

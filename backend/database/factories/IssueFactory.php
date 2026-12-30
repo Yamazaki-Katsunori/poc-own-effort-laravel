@@ -31,4 +31,22 @@ final class IssueFactory extends Factory
             'completed_at' => null,
         ];
     }
+
+    public function inProgress(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => IssueStatus::InProgress,
+            'started_at' => now()->subHour(),
+            'completed_at' => null,
+        ]);
+    }
+
+    public function done(): static
+    {
+        return $this->state(fn (): array => [
+            'status' => IssueStatus::Done,
+            'started_at' => now()->subHours(2),
+            'completed_at' => now(),
+        ]);
+    }
 }

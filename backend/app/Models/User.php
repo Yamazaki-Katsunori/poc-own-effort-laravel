@@ -79,4 +79,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(SkillMatrix::class)->orderBy('sort_order');
     }
+
+    /**
+     * @return HasMany<Project, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
 }

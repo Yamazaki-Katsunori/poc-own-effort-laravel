@@ -56,7 +56,7 @@
             "@php artisan config:clear --ansi @no_additional_args",
             "@php artisan test"
         ],
-                "test:parallel": [
+        "test:parallel": [
             "@php artisan config:clear --ansi",
             "@php artisan test --parallel"
         ],
@@ -67,7 +67,7 @@
         "test:arch": [
             "@php artisan test --filter=Arch"
         ],
-                "pint": [
+        "pint": [
             "./vendor/bin/pint"
         ],
         "pint:dirty": [

@@ -26,18 +26,18 @@ final class ProjectResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'uuid' => $this->uuid,
-            'title' => $this->title,
-            'description' => $this->description,
-            'issue_count' => $this->issue_count,
-            'completed_issue_count' => $this->completed_issue_count,
-            'optimistic_hours' => $this->optimistic_hours,
-            'most_likely_hours' => $this->most_likely_hours,
-            'pessimistic_hours' => $this->pessimistic_hours,
-            'expected_hours' => $this->expected_hours,
-            'estimated_days' => $this->estimated_days,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'uuid' => $this->resource->uuid,
+            'title' => $this->resource->title,
+            'description' => $this->resource->description,
+            'issue_count' => $this->resource->issue_count,
+            'completed_issue_count' => $this->resource->completed_issue_count,
+            'optimistic_hours' => $this->resource->optimistic_hours,
+            'most_likely_hours' => $this->resource->most_likely_hours,
+            'pessimistic_hours' => $this->resource->pessimistic_hours,
+            'expected_hours' => $this->resource->expected_hours,
+            'estimated_days' => $this->resource->estimated_days,
+            'created_at' => $this->resource->created_at,
+            'updated_at' => $this->resource->updated_at,
         ];
     }
 }

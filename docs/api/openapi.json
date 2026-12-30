@@ -122,6 +122,95 @@
                     }
                 }
             }
+        },
+        "/projects": {
+            "get": {
+                "operationId": "project.index",
+                "summary": "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u4e00\u89a7\u53d6\u5f97\uff08\u5de5\u6570\u96c6\u8a08\u4ed8\u304d\uff09",
+                "tags": [
+                    "Project"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `ProjectResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ProjectResource"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "project.store",
+                "summary": "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u65b0\u898f\u4f5c\u6210",
+                "tags": [
+                    "Project"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreProjectRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`ProjectResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/projects/{project}": {
+            "delete": {
+                "operationId": "project.destroy",
+                "summary": "\u30d7\u30ed\u30b8\u30a7\u30af\u30c8\u7269\u7406\u524a\u9664",
+                "tags": [
+                    "Project"
+                ],
+                "parameters": [
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -184,6 +273,81 @@
                     "token"
                 ],
                 "title": "LoginResource"
+            },
+            "ProjectResource": {
+                "type": "object",
+                "properties": {
+                    "uuid": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "issue_count": {
+                        "type": "string"
+                    },
+                    "completed_issue_count": {
+                        "type": "string"
+                    },
+                    "optimistic_hours": {
+                        "type": "string"
+                    },
+                    "most_likely_hours": {
+                        "type": "string"
+                    },
+                    "pessimistic_hours": {
+                        "type": "string"
+                    },
+                    "expected_hours": {
+                        "type": "string"
+                    },
+                    "estimated_days": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "uuid",
+                    "title",
+                    "description",
+                    "issue_count",
+                    "completed_issue_count",
+                    "optimistic_hours",
+                    "most_likely_hours",
+                    "pessimistic_hours",
+                    "expected_hours",
+                    "estimated_days",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ProjectResource"
+            },
+            "StoreProjectRequest": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "title"
+                ],
+                "title": "StoreProjectRequest"
             }
         },
         "responses": {
